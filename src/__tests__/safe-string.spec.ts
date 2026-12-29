@@ -1,4 +1,5 @@
 import { parseDayjs } from "@plandek-utils/ts-parse-dayjs";
+import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
 import { safeString, safeStringIfPresent, safeStrings } from "..";
 
@@ -56,6 +57,18 @@ describe("safeString() and safeStringIfPresent()", () => {
   it("Infinity: returns empty string / null", () => {
     expect(safeString(Number.POSITIVE_INFINITY)).toEqual("");
     expect(safeStringIfPresent(Number.POSITIVE_INFINITY)).toBeNull();
+  });
+
+  it("treats invalid Date and Dayjs values as empty strings", () => {
+    const invalidDate = new Date(Number.NaN);
+    const invalidDayjs = dayjs(invalidDate);
+    for (const date of [invalidDate, invalidDayjs]) {
+      expect(safeString(date)).toBe("");
+      expect(safeStringIfPresent(date)).toBeNull();
+      expect(safeString([date])).toBe("");
+      expect(safeString(new Set([date]))).toBe("");
+    }
+    expect(safeStrings([invalidDate, "valid", invalidDayjs])).toEqual(["valid"]);
   });
 
   it("with a date or dayjs: returns iso date format", () => {

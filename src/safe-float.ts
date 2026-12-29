@@ -3,6 +3,7 @@ import { types } from "node:util";
 /**
  * If the given arg is:
  * - a number (finite): returns it
+ * - a bigint: converts it to a number, clamped to the finite range
  * - an array: calls safeFloat on the first element
  * - a string: tries to parse it as a float => returns it if it is finite, 0 otherwise
  * - anything else: returns 0
@@ -17,6 +18,7 @@ export function safeFloat(arg: unknown): number {
 /**
  * If the given arg is:
  * - a number (finite): returns it
+ * - a bigint: converts it to a number, clamped to the finite range
  * - an array: calls safeFloatWithDefault on the first element
  * - a string: tries to parse it as a float => returns it if it is finite, the given defaultValue otherwise
  * - anything else: returns the given defaultValue
@@ -39,7 +41,7 @@ export function safeFloatWithDefault<T extends number | null>(arg: unknown, defa
   }
 
   if (typeof arg === "bigint") {
-    return arg.valueOf() > Number.MAX_VALUE ? Number.MAX_VALUE : Number(arg.valueOf());
+    return Math.max(-Number.MAX_VALUE, Math.min(Number.MAX_VALUE, Number(arg)));
   }
 
   if (typeof arg === "string") {

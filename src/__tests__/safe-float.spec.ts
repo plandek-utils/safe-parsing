@@ -26,8 +26,14 @@ describe("safeFloat()", () => {
     expect(safeFloat(BigInt(1234))).toEqual(1234);
   });
 
-  it("with a bigint that is small enough: returns MAX_VALUE", () => {
-    expect(safeFloat(BigInt(Number.MAX_VALUE) + BigInt(10))).toEqual(Number.MAX_VALUE);
+  it("clamps overflowing bigints to finite numbers with the same sign", () => {
+    const huge = 10n ** 400n;
+    expect(safeFloat(BigInt(Number.MAX_VALUE) + 10n)).toBe(Number.MAX_VALUE);
+    expect(safeFloat(huge)).toBe(Number.MAX_VALUE);
+    expect(safeFloat(-huge)).toBe(-Number.MAX_VALUE);
+    expect(safeFloatWithDefault(-huge, null)).toBe(-Number.MAX_VALUE);
+    expect(safeFloat(new Set([-huge]))).toBe(-Number.MAX_VALUE);
+    expect(safeFloats([huge, -huge, -42n])).toEqual([Number.MAX_VALUE, -Number.MAX_VALUE, -42]);
   });
 
   it("with a string with a number (float) inside (ignores leading/rearing spaces): returns the number", () => {

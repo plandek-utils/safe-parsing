@@ -6,7 +6,7 @@ import { isDayjs } from "@plandek-utils/ts-parse-dayjs";
  * If the argument is:
  * - a string, return it.
  * - a number or bigint, return its string representation.
- * - a Date or a Dayjs, return its ISO string.
+ * - a Date or a Dayjs, return its ISO string if valid, or an empty string otherwise.
  * - an array, return the safe string of its first element.
  *
  * Otherwise, return an empty string.
@@ -36,11 +36,11 @@ export function safeString(arg: unknown): string {
   }
 
   if (types.isDate(arg)) {
-    return arg.toISOString();
+    return Number.isNaN(arg.getTime()) ? "" : arg.toISOString();
   }
 
   if (isDayjs(arg)) {
-    return arg.toISOString();
+    return arg.isValid() ? arg.toISOString() : "";
   }
 
   return "";
